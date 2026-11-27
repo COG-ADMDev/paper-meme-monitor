@@ -13,7 +13,7 @@
   const RUG_PER_CYCLE = 8;
   const FEED_LIMIT = 40;
   const B = {
-    min_age_min: 30,
+    min_age_min: 10,
     max_age_h: 48,
     min_reserve_usd: 30000,
     max_rugcheck_norm: 40,
