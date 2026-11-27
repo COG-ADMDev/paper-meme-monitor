@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="noindex,nofollow" />
   <meta name="theme-color" content="#11140f" />
-  <title>Paper memecoin watcher</title>
+  <title>Memecoin watcher — detect only</title>
   <style>
     :root {
       --bg: #11140f;
@@ -64,10 +64,6 @@
     .pill.fail, .tag.fail { background: #3b1614; color: var(--fail); }
     .pill.pending, .tag.pending { background: #3b3416; color: var(--pend); }
     .muted { color: var(--muted); }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
-    .stat { background: #242b1f; border-radius: 10px; padding: .7rem .8rem; }
-    .stat .n { font-size: 1.25rem; font-weight: 700; }
-    .stat .l { font-size: .8rem; color: var(--muted); }
     .item {
       display: flex; gap: .55rem; align-items: flex-start;
       padding: .35rem 0; border-top: 1px solid var(--line);
@@ -90,17 +86,15 @@
       border-radius: 0 0 14px 14px; padding: 0 1rem 1rem;
     }
     .row { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-    .pos, .loss { font-weight: 700; }
-    .pos { color: var(--pass); }
-    .loss { color: var(--fail); }
+    .score { font-weight: 700; color: var(--accent); }
     .err { background: #3b1614; color: var(--fail); padding: .8rem; border-radius: 10px; }
     footer { color: var(--muted); font-size: .85rem; margin-top: 2rem; }
   </style>
 </head>
 <body>
-  <header class="banner" id="banner">PAPER ONLY — no real money. This page only watches. No wallet is connected.</header>
+  <header class="banner" id="banner">DETECT ONLY — this page ranks and flags coins. It does not buy or sell. No wallet is connected.</header>
   <main>
-    <h1>Memecoin paper watcher</h1>
+    <h1>Memecoin watcher</h1>
     <p class="sub" id="built">Loading live data…</p>
 
     <h2>Your action items</h2>
@@ -109,23 +103,21 @@
     <h2>Watcher health</h2>
     <div class="card health" id="health"><div>Loading…</div></div>
 
-    <h2>Running totals (paper only)</h2>
-    <p class="muted" id="totals-note"></p>
-    <div class="grid" id="totals"></div>
+    <h2>Potential picks</h2>
+    <p class="muted">Coins that pass every live filter, ranked by a transparent 0–100 potential score. The score is a ranking, not a prediction of profit. Age is off. Liquidity floor is $10,000.</p>
+    <div id="picks"></div>
 
-    <h2>Open paper positions</h2>
-    <div id="open"></div>
+    <h2>Near misses</h2>
+    <p class="muted">Coins that fail exactly one filter. The blocking check is shown on the line. Tap for the score breakdown.</p>
+    <div id="misses"></div>
 
     <h2>Newest coins</h2>
-    <p class="muted">Each checklist item is marked pass, fail, or waiting. Tap a coin for the full list. The first failing reason is shown on the line.</p>
+    <p class="muted">Each checklist item is marked pass, fail, or waiting. Tap a coin for the full list.</p>
     <div id="feed"></div>
 
-    <h2>Closed paper trades</h2>
-    <div id="closed"></div>
-
     <footer>
-      <p>This page checks new Solana pools itself about once a minute, as long as you keep it open. It uses the same public market data (GeckoTerminal and RugCheck) and the same Lane B checklist: age, liquidity, traders, buy/sell ratio, hour change, RugCheck score, LP lock, danger flags, and mint/freeze. Paper fills wait for the next snapshot after a pass. Fees are modeled like an Axiom-style memecoin ticket.</p>
-      <p>Paper trades are saved in this browser only, not on a shared wallet. If this computer restarts, or you close the tab for 10+ minutes, the health label will go stale until a poll succeeds again. No wallet is connected. Nothing is posted or messaged for you.</p>
+      <p id="formula"></p>
+      <p>This page either reads the local research computer's latest state, or checks GeckoTerminal and RugCheck itself about once a minute while it is open. The age filter is off. It does not buy, sell, or place a paper fill. No wallet is connected.</p>
     </footer>
   </main>
   <script src="monitor.js"></script>
