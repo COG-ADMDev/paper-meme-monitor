@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="theme-color" content="#11140f" />
+  <title>Paper memecoin watcher</title>
+  <style>
+    :root {
+      --bg: #11140f;
+      --card: #1b2118;
+      --ink: #f3f0e7;
+      --muted: #b7b3a6;
+      --line: #2c3327;
+      --pass: #7dcf7a;
+      --fail: #f0756a;
+      --pend: #e0c36a;
+      --live: #7dcf7a;
+      --stale: #e0c36a;
+      --stopped: #f0756a;
+      --banner: #3a140f;
+      --banner-ink: #ffd4cc;
+      --accent: #c9e27d;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      font-size: 16px;
+    }
+    header.banner {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--banner); color: var(--banner-ink);
+      text-align: center; font-weight: 700; letter-spacing: .02em;
+      padding: .7rem 1rem;
+      border-bottom: 2px solid #6a2a22;
+    }
+    main { max-width: 720px; margin: 0 auto; padding: 1rem 1rem 3rem; }
+    h1 { font-size: 1.35rem; margin: 1rem 0 .25rem; }
+    h2 { font-size: 1.1rem; margin: 1.4rem 0 .6rem; }
+    p.sub { color: var(--muted); margin: 0 0 1rem; }
+    .card {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 14px; padding: 1rem; margin: 0 0 .75rem;
+    }
+    .actions { list-style: none; padding: 0; margin: 0; }
+    .actions li {
+      background: #242b1f; border-left: 4px solid var(--accent);
+      padding: .7rem .8rem; margin: 0 0 .5rem; border-radius: 0 10px 10px 0;
+    }
+    .health { display: flex; gap: .6rem; align-items: flex-start; }
+    .pill {
+      display: inline-block; font-weight: 700; font-size: .8rem;
+      padding: .15rem .5rem; border-radius: 999px; text-transform: uppercase;
+      letter-spacing: .04em; white-space: nowrap; margin-top: .15rem;
+    }
+    .pill.live { background: #1e3b1d; color: var(--live); }
+    .pill.stale { background: #3b3416; color: var(--stale); }
+    .pill.stopped { background: #3b1614; color: var(--stopped); }
+    .pill.pass, .tag.pass { background: #1e3b1d; color: var(--pass); }
+    .pill.fail, .tag.fail { background: #3b1614; color: var(--fail); }
+    .pill.pending, .tag.pending { background: #3b3416; color: var(--pend); }
+    .muted { color: var(--muted); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+    .stat { background: #242b1f; border-radius: 10px; padding: .7rem .8rem; }
+    .stat .n { font-size: 1.25rem; font-weight: 700; }
+    .stat .l { font-size: .8rem; color: var(--muted); }
+    .item {
+      display: flex; gap: .55rem; align-items: flex-start;
+      padding: .35rem 0; border-top: 1px solid var(--line);
+    }
+    .item:first-of-type { border-top: 0; }
+    .tag {
+      flex: 0 0 auto; font-size: .7rem; font-weight: 700;
+      padding: .12rem .4rem; border-radius: 999px; text-transform: uppercase;
+      margin-top: .15rem;
+    }
+    details.coin { margin: 0 0 .6rem; }
+    details.coin > summary {
+      list-style: none; cursor: pointer; background: var(--card);
+      border: 1px solid var(--line); border-radius: 14px; padding: .85rem 1rem;
+    }
+    details.coin[open] > summary { border-radius: 14px 14px 0 0; border-bottom: 0; }
+    details.coin > summary::-webkit-details-marker { display: none; }
+    details.coin .body {
+      background: var(--card); border: 1px solid var(--line); border-top: 0;
+      border-radius: 0 0 14px 14px; padding: 0 1rem 1rem;
+    }
+    .row { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .pos, .loss { font-weight: 700; }
+    .pos { color: var(--pass); }
+    .loss { color: var(--fail); }
+    .err { background: #3b1614; color: var(--fail); padding: .8rem; border-radius: 10px; }
+    footer { color: var(--muted); font-size: .85rem; margin-top: 2rem; }
+  </style>
+</head>
+<body>
+  <header class="banner" id="banner">PAPER ONLY — no real money. This page only watches. No wallet is connected.</header>
+  <main>
+    <h1>Memecoin paper watcher</h1>
+    <p class="sub" id="built">Loading live data…</p>
+
+    <h2>Your action items</h2>
+    <div class="card"><ul class="actions" id="actions"><li>Loading…</li></ul></div>
+
+    <h2>Watcher health</h2>
+    <div class="card health" id="health"><div>Loading…</div></div>
+
+    <h2>Running totals (paper only)</h2>
+    <p class="muted" id="totals-note"></p>
+    <div class="grid" id="totals"></div>
+
+    <h2>Open paper positions</h2>
+    <div id="open"></div>
+
+    <h2>Newest coins</h2>
+    <p class="muted">Each checklist item is marked pass, fail, or waiting. Tap a coin for the full list. The first failing reason is shown on the line.</p>
+    <div id="feed"></div>
+
+    <h2>Closed paper trades</h2>
+    <div id="closed"></div>
+
+    <footer>
+      <p>This page checks new Solana pools itself about once a minute, as long as you keep it open. It uses the same public market data (GeckoTerminal and RugCheck) and the same Lane B checklist: age, liquidity, traders, buy/sell ratio, hour change, RugCheck score, LP lock, danger flags, and mint/freeze. Paper fills wait for the next snapshot after a pass. Fees are modeled like an Axiom-style memecoin ticket.</p>
+      <p>Paper trades are saved in this browser only, not on a shared wallet. If this computer restarts, or you close the tab for 10+ minutes, the health label will go stale until a poll succeeds again. No wallet is connected. Nothing is posted or messaged for you.</p>
+    </footer>
+  </main>
+  <script src="monitor.js"></script>
+  <script>
+    const money = (n, d=2) => {
+      if (n === null || n === undefined || Number.isNaN(n)) return "—";
+      const sign = n < 0 ? "-" : "";
+      return sign + "$" + Math.abs(n).toFixed(d);
+    };
+    const pnlClass = (n) => (n > 0 ? "pos" : (n < 0 ? "loss" : ""));
+    const fmtPx = (n) => {
+      if (n === null || n === undefined || Number.isNaN(n)) return "—";
+      if (n >= 1) return "$" + n.toFixed(4);
+      if (n >= 0.0001) return "$" + n.toFixed(6);
+      return "$" + n.toExponential(3);
+    };
+    const fmtLiq = (n) => {
+      if (n === null || n === undefined) return "—";
+      if (n >= 1000) return "$" + Math.round(n).toLocaleString();
+      return "$" + n.toFixed(0);
+    };
+    function tag(status) {
+      const s = (status || "").toLowerCase();
+      const label = s === "pass" ? "Pass" : s === "fail" ? "Fail" : s === "pending" ? "Waiting" : s === "close" ? "Hit" : s === "watching" ? "Watching" : status;
+      const cls = s === "close" ? "fail" : (s === "watching" ? "pending" : s);
+      return `<span class="tag ${cls}">${label}</span>`;
+    }
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&", "<": "<", ">": ">", '"': """, "'": "&#39;"
+      }[ch]));
+    }
+    function render(s, progress) {
+      document.getElementById("banner").textContent = s.banner || "PAPER ONLY — no real money.";
+      const h = s.health || {};
+      document.getElementById("built").textContent =
+        (progress ? progress + " " : "") +
+        "Last page update: " + (s.built_at_local || "—") +
+        ". Last market poll: " + (h.last_poll_local || "waiting for the first poll") + ".";
+      const acts = (s.action_items || []).map(a => `<li>${escapeHtml(a)}</li>`).join("") || "<li>None.</li>";
+      document.getElementById("actions").innerHTML = acts;
+      const pill = `<span class="pill ${h.status || "stale"}">${(h.status || "unknown")}</span>`;
+      document.getElementById("health").innerHTML = `
+        ${pill}
+        <div>
+          <div>${escapeHtml(h.summary || "")}</div>
+          <div class="muted">Last poll: ${escapeHtml(h.last_poll_local || "—")}</div>
+          <div class="muted">Pools tracked in this browser: ${(s.counts && s.counts.pools_tracked) || 0}. Coins in this feed: ${(s.counts && s.counts.feed_size) || 0}.</div>
+        </div>`;
+      const t25 = (s.totals && s.totals.ticket_25) || {};
+      const t50 = (s.totals && s.totals.ticket_50) || {};
+      document.getElementById("totals-note").textContent =
+        "Closed paper trades on this device only. Win rate and profit factor need at least one closed trade. Profit factor is gross wins divided by gross losses after fees.";
+      const block = (label, t) => `
+        <div class="stat"><div class="l">${label} — closed trades</div><div class="n">${t.closed_trades ?? 0}</div></div>
+        <div class="stat"><div class="l">${label} — win rate</div><div class="n">${t.win_pct == null ? "n/a" : t.win_pct + "%"}</div></div>
+        <div class="stat"><div class="l">${label} — net after fees</div><div class="n ${pnlClass(t.net)}">${t.net == null ? "n/a" : money(t.net)}</div></div>
+        <div class="stat"><div class="l">${label} — profit factor</div><div class="n">${t.profit_factor == null ? "n/a" : t.profit_factor}</div></div>`;
+      document.getElementById("totals").innerHTML = block("$25 ticket", t25) + block("$50 ticket", t50);
+
+      const open = s.open_positions || [];
+      document.getElementById("open").innerHTML = open.length ? open.map(posCard).join("") : `<div class="card muted">No open paper positions.</div>`;
+
+      const feed = s.feed || [];
+      document.getElementById("feed").innerHTML = feed.length ? feed.map(coinCard).join("") : `<div class="card muted">No coins in the feed yet. The first poll takes about a minute.</div>`;
+
+      const closed = s.closed_trades || [];
+      document.getElementById("closed").innerHTML = closed.length ? closed.map(closedCard).join("") : `<div class="card muted">No closed paper trades yet. That is expected until a coin passes the checklist and later hits an exit.</div>`;
+    }
+    function posCard(t) {
+      const rules = (t.exit_rules || []).map(r =>
+        `<div class="item">${tag(r.status)}<div><strong>${escapeHtml(r.rule)}</strong><div class="muted">${escapeHtml(r.detail)}</div></div></div>`
+      ).join("");
+      return `<div class="card">
+        <div class="row"><strong>${escapeHtml(t.name)}</strong><span class="pill pass">Open</span></div>
+        <div class="muted">${escapeHtml(t.dex || "")} · entered ${escapeHtml(t.entry_local || "")}</div>
+        <div>Entry ${fmtPx(t.entry_px)} → now ${fmtPx(t.current_px)} (${t.gross_pct > 0 ? "+" : ""}${t.gross_pct}% before fees)</div>
+        <div>Unrealized after fees: <span class="${pnlClass(t.unrealized25)}">${money(t.unrealized25)}</span> on $25 · <span class="${pnlClass(t.unrealized50)}">${money(t.unrealized50)}</span> on $50</div>
+        <div class="muted">Liquidity at entry ${fmtLiq(t.entry_liquidity)}, now ${fmtLiq(t.current_liquidity)}</div>
+        <h3 style="font-size:1rem;margin:.8rem 0 .3rem">Exit rules</h3>
+        ${rules}
+      </div>`;
+    }
+    function coinCard(c) {
+      const st = c.passed ? "pass" : (c.verdict === "Incomplete" ? "pending" : "fail");
+      const items = (c.items || []).map(it =>
+        `<div class="item">${tag(it.status)}<div><strong>${escapeHtml(it.label)}</strong><div class="muted">${escapeHtml(it.detail)}</div></div></div>`
+      ).join("");
+      return `<details class="coin">
+        <summary>
+          <div class="row"><strong>${escapeHtml(c.name)}</strong><span class="pill ${st}">${escapeHtml(c.verdict)}</span></div>
+          <div class="muted">${escapeHtml(c.dex || "")} · ${fmtLiq(c.liquidity_usd)} liquidity · seen ${escapeHtml(c.last_seen_local || "")}</div>
+          <div>${escapeHtml(c.first_fail || "")}</div>
+        </summary>
+        <div class="body">${items}${c.official ? `<p class="muted">${escapeHtml(c.official)}</p>` : ""}</div>
+      </details>`;
+    }
+    function closedCard(t) {
+      return `<div class="card">
+        <div class="row"><strong>${escapeHtml(t.name)}</strong><span class="pill fail">Closed</span></div>
+        <div class="muted">In ${escapeHtml(t.entry_local || "")} · out ${escapeHtml(t.exit_local || "")} · ${escapeHtml(t.exit_reason || "")} · held ${t.hold_min} min</div>
+        <div>Entry ${fmtPx(t.entry_px)} → exit mark ${fmtPx(t.current_px)} (${t.gross_pct > 0 ? "+" : ""}${t.gross_pct}% before fees)</div>
+        <div>Net after fees: <span class="${pnlClass(t.pnl25)}">${money(t.pnl25)}</span> on $25 · <span class="${pnlClass(t.pnl50)}">${money(t.pnl50)}</span> on $50</div>
+      </div>`;
+    }
+    if (!window.PaperMonitor) {
+      document.getElementById("built").innerHTML = '<div class="err">Could not load the watcher script.</div>';
+    } else {
+      PaperMonitor.start(render);
+    }
+  </script>
+</body>
+</html>
