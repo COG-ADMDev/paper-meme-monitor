@@ -15,7 +15,7 @@
   const B = {
     min_age_min: 10,
     max_age_h: 48,
-    min_reserve_usd: 30000,
+    min_reserve_usd: 10000,
     max_rugcheck_norm: 40,
     min_lp_locked_pct: 90,
     no_danger_risks: true,
