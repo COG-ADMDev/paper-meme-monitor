@@ -93,19 +93,6 @@
       status: grad ? "pass" : "fail",
       detail: grad ? ("Listed on " + (s.dex || "unknown")) : ("Still on " + (s.dex || "an unknown venue") + " (bonding-curve style, not a graduated pool)")
     });
-    const ct = createdTs(s);
-    let ageMin = null;
-    if (ct == null || !s.t) {
-      items.push({ id: "age", label: "Age 30 minutes to 48 hours", status: "pending", detail: "Creation time missing" });
-    } else {
-      ageMin = (s.t - ct) / 60;
-      const ok = B.min_age_min <= ageMin && ageMin <= B.max_age_h * 60;
-      const ageTxt = ageMin < 60 ? (ageMin.toFixed(0) + " minutes old") : ((ageMin / 60).toFixed(1) + " hours old");
-      let detail = ageTxt;
-      if (!ok && ageMin < B.min_age_min) detail += " — needs at least " + B.min_age_min + " minutes";
-      if (!ok && ageMin > B.max_age_h * 60) detail += " — older than " + B.max_age_h + " hours";
-      items.push({ id: "age", label: "Age 30 minutes to 48 hours", status: ok ? "pass" : "fail", detail });
-    }
     const res = f(s.res);
     const resOk = res >= B.min_reserve_usd;
     items.push({
