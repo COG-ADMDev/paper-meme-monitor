@@ -649,9 +649,7 @@
     return `<span class="tag ${cls}">${label}</span>`;
   }
   function escapeHtml(str) {
-    return String(str ?? "").replace(/[&<>"']/g, ch => ({
-      "&": "&", "<": "<", ">": ">", '"': """, "'": "&#39;"
-    }[ch]));
+    return String(str ?? "").replace(/[&<>"']/g, (ch) => "&#" + ({ "&": "38", "<": "60", ">": "62", '"': "34", "'": "39" }[ch]) + ";");
   }
   function posCard(t) {
     const rules = (t.exit_rules || []).map(r =>
